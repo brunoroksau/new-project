@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BeautySmart Barber - Dashboard Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet">
+    <style>
+        #calendar { background: white; padding: 20px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        .chart-container { background: white; padding: 20px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); height: 320px; }
+        .fc-header-toolbar { flex-wrap: wrap; gap: 10px; }
+    </style>
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">Consolle Amministratore</a>
+            <button class="btn btn-outline-danger btn-sm rounded-pill" onclick="logout()">Disconnetti</button>
+        </div>
+    </nav>
+
+    <main class="container my-5">
+        <div class="bg-dark text-white p-5 rounded-5 shadow-lg mb-5">
+            <h1 class="display-5 fw-bold">Pannello di Controllo Generale 👋</h1>
+            <p class="lead mb-0">Qui vedi tutti i nomi delle persone che hanno prenotato. Tocca un'ora vuota per inserire un appuntamento.</p>
+        </div>
+
+        <div class="row mb-5 g-4">
+            <div class="col-md-5">
+                <div class="chart-container text-center">
+                    <h6 class="fw-bold text-muted mb-3">Servizi Più Richiesti</h6>
+                    <div style="position: relative; height:220px; width:100%"><canvas id="chartServizi"></canvas></div>
+                </div>
+            </div>
+            <div class="col-md-7">
+                <div class="chart-container text-center">
+                    <h6 class="fw-bold text-muted mb-3">Andamento Mensile Prenotazioni</h6>
+                    <div style="position: relative; height:220px; width:100%"><canvas id="chartAndamento"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-5">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
+                    <h3 class="fw-bold text-dark m-0">📅 Agenda Totale Salone</h3>
+                    <button class="btn btn-dark rounded-pill fw-bold px-4" data-bs-toggle="modal" data-bs-target="#modalNuovoAppuntamento">+ APPUNTAMENTO MANUALE</button>
+                </div>
+                <div id="calendar"></div>
+            </div>
+        </div>
+    </main>
+
+    <div class="modal fade" id="modalNuovoAppuntamento" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 p-4 shadow border-0">
+                <h5 class="fw-bold mb-3">Nuovo Appuntamento</h5>
+                <form id="form-appuntamento-manuale">
+                    <div class="mb-3"><input type="text" id="app-nome" class="form-control" placeholder="Nome Cliente" required></div>
+                    <div class="mb-3">
+                        <select id="app-servizio" class="form-select" required>
+                            <option value="Taglio Capelli">Taglio Capelli</option>
+                            <option value="Regolazione Barba">Regolazione Barba</option>
+                            <option value="Taglio & Barba Combo">Taglio & Barba Combo</option>
+                            <option value="Trattamento Viso">Trattamento Viso</option>
+                        </select>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-6"><input type="date" id="app-data" class="form-control" required></div>
+                        <div class="col-6"><input type="time" id="app-ora" class="form-control" required></div>
+                    </div>
+                    <button type="submit" class="btn btn-dark w-100 rounded-pill mt-4 fw-bold">SALVA IN AGENDA</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/locales/it.global.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        function logout() { sessionStorage.clear(); window.location.href = 'index.html'; }
+        let calendar;
+        let elencoAppuntamentiLocali = JSON.parse(localStorage.getItem('databaseAppuntamenti')) || [];
+
+        let eventiAdmin = elencoAppuntamentiLocali.map(ev => {
+            return { id: ev.id, title: ev.title, start: ev.start, color: ev.owner === 'admin' ? '#7f8c8d' : '#2c3e50' };
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            new Chart(document.getElementById('chartServizi'), { 
+                type: 'doughnut', 
+                data: { 
+                    labels: ['Taglio', 'Barba', 'Combo', 'Viso'], 
+                    datasets: [{ data: [45, 25, 20, 10], backgroundColor: ['#212529', '#ffc107', '#6c757d', '#17a2b8'] }] 
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            new Chart(document.getElementById('chartAndamento'), { 
+                type: 'bar', 
+                data: { 
+                    labels: ['Aprile', 'Maggio', 'Giugno'], 
+                    datasets: [{ label: 'Appuntamenti', data: [140, 210, 240], backgroundColor: '#212529' }] 
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            calendar = new FullCalendar.Calendar(document.getElementById('calendar'), {
+                locale: 'it',
+                initialView: 'timeGridWeek',
+                slotMinTime: '08:00:00',
+                slotMaxTime: '20:00:00',
+                slotDuration: '00:30:00',
+                allDaySlot: false,
+                headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek,timeGridDay' },
+                events: eventiAdmin,
+                selectable: true,
+                select: function(info) {
+                    let dataScelta = info.startStr.split('T')[0];
+                    let oraScelta = info.startStr.split('T')[1].substring(0, 5);
+                    document.getElementById('app-data').value = dataScelta;
+                    document.getElementById('app-ora').value = oraScelta;
+                    
+                    let mioModal = new bootstrap.Modal(document.getElementById('modalNuovoAppuntamento'));
+                    mioModal.show();
+                    calendar.unselect();
+                },
+                eventClick: function(info) {
+                    if (confirm(`Eliminare l'appuntamento di "${info.event.title}"?`)) {
+                        elencoAppuntamentiLocali = elencoAppuntamentiLocali.filter(ev => ev.id !== info.event.id);
+                        localStorage.setItem('databaseAppuntamenti', JSON.stringify(elencoAppuntamentiLocali));
+                        info.event.remove();
+                        window.location.reload();
+                    }
+                }
+            });
+            calendar.render();
+        });
+
+        document.getElementById('form-appuntamento-manuale').addEventListener('submit', function(e) {
+            e.preventDefault();
+            let nome = document.getElementById('app-nome').value.trim();
+            let servizio = document.getElementById('app-servizio').value;
+            let data = document.getElementById('app-data').value;
+            let ora = document.getElementById('app-ora').value;
+            let orarioInizioRichiesto = `${data}T${ora}:00`;
+
+            let archivioAggiornato = JSON.parse(localStorage.getItem('databaseAppuntamenti')) || [];
+            let orarioOccupato = archivioAggiornato.some(app => app.start === orarioInizioRichiesto);
+
+            if (orarioOccupato) {
+                alert(`⚠️ Impossibile inserire l'appuntamento: l'orario delle ${ora} in data ${data} risulta già occupato.`);
+                return;
+            }
+
+            let nuovo = {
+                id: Date.now().toString(),
+                title: `${nome} - ${servizio}`,
+                start: orarioInizioRichiesto,
+                owner: 'admin'
+            };
+
+            archivioAggiornato.push(nuovo);
+            localStorage.setItem('databaseAppuntamenti', JSON.stringify(archivioAggiornato));
+            
+            document.getElementById('form-appuntamento-manuale').reset();
+            bootstrap.Modal.getInstance(document.getElementById('modalNuovoAppuntamento')).hide();
+            alert('Appuntamento inserito correttamente!');
+            window.location.reload();
+        });
+    </script>
+</body>
+</html>

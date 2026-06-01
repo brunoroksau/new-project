@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BeautySmart Barber - Home</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .hero-section {
+            position: relative;
+            background: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)), url('https://images.unsplash.com/photo-1585747860715-2ba37e788b70?q=80&w=1200&auto=format&fit=crop') center/cover no-repeat;
+            height: 500px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            border-radius: 0 0 24px 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            margin-bottom: 60px;
+        }
+        .btn-prenota {
+            background-color: #ffc107;
+            color: #000;
+            font-weight: bold;
+            padding: 12px 30px;
+            border-radius: 50px;
+            border: none;
+            transition: 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-decoration: none;
+        }
+        .btn-prenota:hover {
+            background-color: #e0a800;
+            transform: scale(1.05);
+        }
+        .filter-btn {
+            margin: 5px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 60px;
+        }
+        .gallery-item {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            border-radius: 12px;
+            transition: 0.4s ease;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .gallery-item:hover { 
+            transform: scale(1.05); 
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2); 
+        }
+        footer a { text-decoration: none; transition: 0.2s; }
+        footer a:hover { color: #ffc107 !important; }
+        .password-toggle-btn { background: none; border: 1px solid #ced4da; border-left: none; cursor: pointer; }
+        .password-toggle-btn:hover { background-color: #f8f9fa; }
+    </style>
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">✨ BEAUTYSMART BARBER</a>
+            <div class="ms-auto">
+                <select class="form-select form-select-sm bg-secondary text-white border-0 rounded-pill" onchange="cambiaLingua(this.value)">
+                    <option value="it">Italiano</option>
+                    <option value="en">English</option>
+                    <option value="fr">Français</option>
+                </select>
+            </div>
+        </div>
+    </nav>
+
+    <div class="hero-section">
+        <div class="container text-center">
+            <h1 class="display-3 fw-bold mb-3" id="txt-welcome">IL SALONE DEL FUTURO</h1>
+            <p class="lead mb-4" id="txt-subtitle">Barber Shop d'alta classe & Fragranze esclusive.</p>
+            <a href="#zona-login" class="btn btn-prenota" id="btn-hero-action">Prenota Ora</a>
+        </div>
+    </div>
+
+    <main class="container">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold text-uppercase mb-3" id="title-gallery">Smart Catalogue & Portfolio</h2>
+            <div class="btn-group justify-content-center flex-wrap" role="group">
+                <button type="button" class="btn btn-dark filter-btn" onclick="filtraCategoria('all')" id="btn-all">Tutti</button>
+                <button type="button" class="btn btn-outline-dark filter-btn" onclick="filtraCategoria('taglio')" id="btn-tagli">Taglio & Barba</button>
+                <button type="button" class="btn btn-outline-dark filter-btn" onclick="filtraCategoria('prodotto')" id="btn-prodotti">Prodotti</button>
+                <button type="button" class="btn btn-outline-dark filter-btn" onclick="filtraCategoria('profumo')" id="btn-profumi">Profumi</button>
+            </div>
+        </div>
+
+        <div class="gallery-grid" id="main-gallery"></div>
+
+        <hr class="my-5">
+
+        <div id="zona-login" class="mx-auto shadow-lg p-5 bg-white rounded-5 mb-5" style="max-width: 500px;">
+            <ul class="nav nav-pills nav-justified mb-4" id="pills-tab">
+                <li class="nav-item"><button class="nav-link active rounded-pill fw-bold" id="tab-login" data-bs-toggle="pill" data-bs-target="#pills-login" type="button">Login</button></li>
+                <li class="nav-item"><button class="nav-link rounded-pill fw-bold" id="tab-register" data-bs-toggle="pill" data-bs-target="#pills-register" type="button">Registrati</button></li>
+            </ul>
+            <div class="tab-content">
+                <div class="tab-pane fade show active" id="pills-login">
+                    <form id="form-login">
+                        <div class="mb-3"><input type="email" id="login-email" class="form-control" placeholder="Email" required></div>
+                        <div class="mb-3"><input type="password" id="login-password" class="form-control" placeholder="Password" required></div>
+                        <button type="submit" class="btn btn-dark w-100 fw-bold" id="btn-login-submit">ACCEDI</button>
+                    </form>
+                </div>
+                <div class="tab-pane fade" id="pills-register">
+                    <form id="form-registrazione">
+                        <div class="mb-3"><input type="text" id="reg-nome" class="form-control" placeholder="Nome e Cognome" required></div>
+                        <div class="mb-3"><input type="email" id="reg-email" class="form-control" placeholder="Email" required></div>
+                        <div class="mb-3">
+                            <div class="input-group">
+                                <input type="password" id="reg-password" class="form-control" placeholder="Password" required>
+                                <button class="btn password-toggle-btn" type="button" onclick="togglePasswordVisibilita('reg-password')">👁️</button>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="input-group">
+                                <input type="password" id="reg-password-conferma" class="form-control" placeholder="Conferma Password" required>
+                                <button class="btn password-toggle-btn" type="button" onclick="togglePasswordVisibilita('reg-password-conferma')">👁️</button>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100 fw-bold" id="btn-reg-submit">CREA ACCOUNT</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-dark text-white text-center py-4 mt-5">
+        <div class="container">
+            <p class="mb-2 fw-bold">✨ BEAUTYSMART BARBER</p>
+            <p class="mb-2">📍 Via Torquato Tasso 50, Vercelli</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const extensionsAValider = ['.png', '.jpg', '.jpeg', '.webp', '.PNG', '.JPG', '.JPEG', '.WEBP'];
+
+        function testerTousLesFormats(img, nomDeBase) {
+            if (img.dataset.step === undefined) img.dataset.step = 0;
+            else img.dataset.step = parseInt(img.dataset.step) + 1;
+            let step = parseInt(img.dataset.step);
+            let indexFichier = img.dataset.index;
+            if (step < extensionsAValider.length) {
+                img.src = `immagini/${nomDeBase}${indexFichier}${extensionsAValider[step]}`;
+            } else {
+                img.remove();
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            const gallery = document.getElementById("main-gallery");
+            const limiteImmagini = 30; 
+            for (let cat of ['taglio', 'prodotti', 'profumo']) {
+                for (let i = 1; i <= limiteImmagini; i++) {
+                    let img = document.createElement("img");
+                    img.className = "gallery-item";
+                    img.setAttribute("data-cat", cat === 'prodotti' ? 'prodotto' : cat);
+                    img.setAttribute("data-index", i);
+                    img.src = `immagini/${cat}${i}.png`;
+                    img.onerror = function() { testerTousLesFormats(this, cat); };
+                    gallery.appendChild(img);
+                }
+            }
+        });
+
+        function togglePasswordVisibilita(idCampo) {
+            const inputPass = document.getElementById(idCampo);
+            inputPass.type = (inputPass.type === "password") ? "text" : "password";
+        }
+
+        document.getElementById('form-login').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const mail = document.getElementById('login-email').value.trim().toLowerCase();
+            
+            if(mail.includes('admin')) {
+                sessionStorage.setItem('emailCliente', mail);
+                window.location.href = 'dashboard-admin.html';
+            } else {
+                let nomeSalvato = localStorage.getItem('utente_nome_' + mail);
+                if (!nomeSalvato) {
+                    nomeSalvato = "Cliente";
+                }
+                sessionStorage.setItem('emailCliente', mail);
+                sessionStorage.setItem('nomeCliente', nomeSalvato);
+                window.location.href = 'dashboard-cliente.html';
+            }
+        });
+
+        document.getElementById('form-registrazione').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const nome = document.getElementById('reg-nome').value.trim();
+            const mail = document.getElementById('reg-email').value.trim().toLowerCase();
+            const pass = document.getElementById('reg-password').value;
+            const conf = document.getElementById('reg-password-conferma').value;
+            
+            if (pass !== conf) { alert('Le password non corrispondono!'); return; }
+            
+            localStorage.setItem('utente_nome_' + mail, nome);
+            
+            alert('Registrazione completata con successo per ' + nome + '! Ora puoi accedere.');
+            bootstrap.Tab.getOrCreateInstance(document.querySelector('#tab-login')).show();
+        });
+    </script>
+</body>
+</html>
